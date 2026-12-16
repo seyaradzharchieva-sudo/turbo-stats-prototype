@@ -1,18 +1,14 @@
-// ===== Mock data =====
+// ===== Прототип: Статистика платных услуг Turbo.az =====
 const TODAY = d('22.10');
 function d(s){const [dd,mm]=s.split('.').map(Number);return new Date(2026,mm-1,dd);}
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
-
-const SVC = {
-  bump:{name:'Поднятие',icon:'assets/bump.svg'},
-  vip:{name:'VIP',icon:'assets/vip.svg'},
-  premium:{name:'Премиум',icon:'assets/premium.svg'},
-};
+const ICON = {bump:'assets/bump.svg',vip:'assets/vip.svg',premium:'assets/premium.svg'};
 const ORDER=['bump','vip','premium'];
 const CARD='Банковская карта', ACC='Личный счёт';
+const pay = s => s===ACC?t('pay.acc'):t('pay.card');
+const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
 
 // purchase: [service, label, from, to, method, price]
-// car: реальные фото (Unsplash License) и характеристики, соответствующие модели
 const LISTINGS = [
   {id:2912839,name:'BMW 318',make:'BMW',model:'318',photos:['bmw318-1'],
    car:{year:2017,body:'Седан',color:'Чёрный',engine:'1.5 л / 136 л.с. / Бензин',km:98000,gear:'Автомат',drive:'Задний',seats:5,owners:2,state:'Не бита, не крашена',market:'Европа',price:32500,vin:'WBA8A3C51HK694218',
@@ -190,21 +186,15 @@ const LISTINGS = [
   ]},
 ];
 
-// KPI per period (30 дней = значения из макета)
+
 const KPI = {
   7:{views:1184,calls:412,fav:3870},
   30:{views:4971,calls:1890,fav:14930},
   60:{views:8640,calls:3214,fav:24100},
   90:{views:12412,calls:4605,fav:33870},
 };
-const TIPS = {
-  calls:['Сколько раз были совершены нажатия на кнопки "Показать номер" и "Позвонить".','Не учитываются нажатия от владельца объявления.'],
-  fav:['Добавления в избранное: сколько пользователей сохранили ваш автомобиль.'],
-};
-
 const state = {period:30, filter:'all', open:new Set()};
 
-// ===== helpers =====
 const INFO_SVG = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M17.5 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" stroke="currentColor" stroke-width="1.3"/><path d="M9.375 9.375a.625.625 0 0 1 .625.625v3.125a.625.625 0 0 0 .625.625" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.6875" cy="6.5625" r=".9375" fill="currentColor"/></svg>`;
 
 function inPeriod(b){const from=new Date(TODAY);from.setDate(from.getDate()-state.period);return d(b[3])>=from;}
@@ -218,26 +208,28 @@ function view(){
     return {...l,buys,active,svcs,methods,sum:buys.reduce((a,b)=>a+b[5],0)};
   }).filter(Boolean);
 }
-function chip(s){const v=SVC[s];return `<span class="svc">${v.icon?`<img src="${v.icon}" alt="">`:''}${v.name}</span>`;}
-
-// ===== render stats =====
-function renderKPI(list){
-  const k=KPI[state.period];
-  const stat=(v,l,tip)=>`<div class="stat"><div><div class="v">${v}</div><div class="l">${l}</div></div>${tip?`<div class="info">${INFO_SVG}<div class="tip">${TIPS[tip].map(t=>`<p>${t}</p>`).join('')}</div></div>`:''}</div>`;
-  document.getElementById('kpi').innerHTML=
-    stat(fmt(k.views),'Просмотры')+stat(fmt(k.calls),'Звонки','calls')+stat(fmt(k.fav),'Избранные','fav')+
-    stat(fmt(list.reduce((a,l)=>a+l.sum,0))+' ₼','Потрачено')+stat(list.reduce((a,l)=>a+l.buys.length,0),'Куплено услуг')+stat(list.length,'Объявлений с услугой');
-}
-function renderChips(list){
+const chip = s => `<span class="svc"><img src="${ICON[s]}" alt="">${t('svc.'+s)}</span>`;
+const tipHtml = k => `<div class="tip">${t('tip.'+k).map(x=>`<p>${x}</p>`).join('')}</div>`;
+function filtered(list){return list.filter(l=>state.filter==='all'||(state.filter==='active')===l.active);}
+function chipsHtml(list){
   const a=list.filter(l=>l.active).length;
-  const items=[['all',`Все (${list.length})`],['active',`Активные (${a})`],['inactive',`Неактивные (${list.length-a})`]];
-  document.getElementById('chips').innerHTML=items.map(([k,t])=>`<button data-f="${k}" class="${state.filter===k?'on':''}">${t}</button>`).join('');
+  return [['all',`${t('f.all')} (${list.length})`],['active',`${t('f.active')} (${a})`],['inactive',`${t('f.inactive')} (${list.length-a})`]]
+    .map(([k,x])=>`<button data-f="${k}" class="${state.filter===k?'on':''}">${x}</button>`).join('');
 }
-function renderRows(list){
-  const rows=list.filter(l=>state.filter==='all'||(state.filter==='active')===l.active);
-  const el=document.getElementById('rows');
-  if(!rows.length){el.innerHTML='<div class="empty">Нет объявлений за выбранный период</div>';return;}
-  el.innerHTML=rows.map(l=>`
+function totals(list){return {spent:list.reduce((a,l)=>a+l.sum,0),count:list.reduce((a,l)=>a+l.buys.length,0),ads:list.length};}
+function periodHtml(){return [7,30,60,90].map(n=>`<button data-d="${n}" class="${state.period===n?'on':''}">${t('days',{n})}</button>`).join('');}
+
+// ===== десктоп: статистика =====
+function renderStats(){
+  const list=view(), k=KPI[state.period], T=totals(list);
+  document.getElementById('period').innerHTML=periodHtml();
+  const stat=(val,l,tip)=>`<div class="stat"><div><div class="v">${val}</div><div class="l">${l}</div></div>${tip?`<div class="info">${INFO_SVG}${tipHtml(tip)}</div>`:''}</div>`;
+  document.getElementById('kpi').innerHTML=stat(fmt(k.views),t('k.views'))+stat(fmt(k.calls),t('k.calls'),'calls')+stat(fmt(k.fav),t('k.fav'),'fav')+
+    stat(fmt(T.spent)+' ₼',t('k.spent'))+stat(T.count,t('k.count'))+stat(T.ads,t('k.ads'));
+  document.getElementById('chips').innerHTML=chipsHtml(list);
+  const rows=filtered(list), el=document.getElementById('rows');
+  if(!rows.length){el.innerHTML=`<div class="empty">${t('empty')}</div>`;}
+  else el.innerHTML=rows.map(l=>`
     <div class="item ${state.open.has(l.id)?'open':''}" data-id="${l.id}">
       <div class="grid row">
         <div class="lst">
@@ -246,80 +238,97 @@ function renderRows(list){
           <div class="txt"><a class="name" href="#listing/${l.id}">${l.name}</a><span>№ ${l.id}</span></div>
         </div>
         <div class="svcs" data-svcs="${l.svcs.join(',')}">${l.svcs.map(chip).join('')}</div>
-        <div class="cell">${l.active?'Услуга активна':'Услуга неактивна'}</div>
-        <div class="cell" title="${l.methods.join(', ')}">${l.methods.join(', ')}</div>
+        <div class="cell">${l.active?t('svc.active'):t('svc.inactive')}</div>
+        <div class="cell">${l.methods.map(pay).join(', ')}</div>
         <div class="cell sum">${l.sum} ₼</div>
       </div>
       <div class="hist">${l.buys.map(b=>`
         <div class="grid p"><div></div>
-          <div><span class="svc">${b[1]}</span></div>
+          <div><span class="svc">${lab(b[1])}</span></div>
           <div class="cell">${b[2]} – ${b[3]}</div>
-          <div class="cell">${b[4]}</div>
+          <div class="cell">${pay(b[4])}</div>
           <div class="cell sum">${b[5]} ₼</div>
         </div>`).join('')}</div>
     </div>`).join('');
-  fitChips();
+  fitChips(); stickyOffsets();
 }
-// Сценарий «новая услуга»: если чипсы не помещаются — сворачиваем последние в «+N»
 function fitChips(){
-  document.querySelectorAll('.svcs').forEach(box=>{
-    const all=box.dataset.svcs.split(',');
-    let n=all.length;
-    while(box.scrollWidth>box.clientWidth && n>1){
-      n--;
-      box.innerHTML=all.slice(0,n).map(chip).join('')+`<span class="svc">+${all.length-n}</span>`;
-    }
+  document.querySelectorAll('#rows .svcs').forEach(box=>{
+    const all=box.dataset.svcs.split(',');let n=all.length;
+    while(box.scrollWidth>box.clientWidth&&n>1){n--;box.innerHTML=all.slice(0,n).map(chip).join('')+`<span class="svc">+${all.length-n}</span>`;}
   });
 }
-function renderStats(){const list=view();renderKPI(list);renderChips(list);renderRows(list);stickyOffsets();}
-function stickyOffsets(){
-  const ph=document.getElementById('page-head');
-  document.getElementById('thead').style.top=(74+ph.offsetHeight)+'px';
+function stickyOffsets(){const ph=document.getElementById('page-head');document.getElementById('thead').style.top=(74+ph.offsetHeight)+'px';}
+
+// ===== мобильная: статистика =====
+function renderMStats(){
+  const list=view(), k=KPI[state.period], T=totals(list);
+  const cell=(val,l,tip)=>`<div class="mk"><div><b>${val}</b><span>${l}</span></div>${tip?`<div class="info" data-tip="${tip}">${INFO_SVG}${tipHtml(tip)}</div>`:''}</div>`;
+  const rows=filtered(list);
+  document.getElementById('mstats').innerHTML=`
+    <div class="m-head"><h1>${t('st.title')}</h1><div class="period m-period">${periodHtml()}</div></div>
+    <div class="m-kpi">${cell(fmt(k.views),t('k.views'))}${cell(fmt(k.calls),t('k.calls'),'calls')}${cell(fmt(k.fav),t('k.favM'),'fav')}${cell(fmt(T.spent)+' ₼',t('k.spent'))}${cell(T.count,t('k.count'))}${cell(T.ads,t('k.adsM'))}</div>
+    <div class="m-list"><div class="m-h2">${t('st.listings')}</div><div class="chips m-chips">${chipsHtml(list)}</div>
+    ${rows.length?rows.map(l=>`
+      <div class="m-item ${state.open.has(l.id)?'open':''}" data-id="${l.id}">
+        <div class="m-row">
+          <div class="m-top"><span class="chev"><img src="assets/chev-right.svg" alt=""></span><img class="m-thumb" src="assets/cars/${l.photos[0]}-s.jpg" alt="">
+            <div class="m-l"><a class="name" href="#listing/${l.id}">${l.name}</a><span>${l.active?t('svc.active'):t('svc.inactive')}</span></div>
+            <div class="m-r"><b>${l.sum} ₼</b><span>№ ${l.id}</span></div></div>
+          <div class="m-svcs">${l.svcs.map(chip).join('')}</div>
+        </div>
+        <div class="m-hist"><div class="m-hbox">${l.buys.map(b=>`<div class="m-p"><div><span>${lab(b[1])}</span><span class="pr">${b[5]} ₼</span></div><div class="s"><span>${pay(b[4])}</span><span>${b[2]} – ${b[3]}</span></div></div>`).join('')}</div></div>
+      </div>`).join(''):`<div class="empty">${t('empty')}</div>`}
+    </div>`;
 }
 
-// ===== events =====
-document.getElementById('period').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  state.period=+b.dataset.d;
-  document.querySelectorAll('#period button').forEach(x=>x.classList.toggle('on',x===b));
-  renderStats();
-});
-document.getElementById('chips').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  state.filter=b.dataset.f;renderStats();
-});
-document.getElementById('rows').addEventListener('click',e=>{
-  if(e.target.closest('.name')) return; // клик по марке/модели — переход, строка не раскрывается
-  const row=e.target.closest('.row');if(!row)return;
-  const item=row.parentElement, id=+item.dataset.id;
-  state.open.has(id)?state.open.delete(id):state.open.add(id);
-  item.classList.toggle('open');
-});
+// ===== мобильная: «Ещё» =====
+function renderMore(){
+  const it=(txt,extra='',href='')=>`<a class="mr" ${href?`href="${href}"`:''}>${txt}${extra}</a>`;
+  document.getElementById('more').innerHTML=`
+    <div class="m-simple">${t('more')}</div>
+    <div class="mgrp">${it(t('langItem'),'','#lang')}</div>
+    <div class="mgrp">${it(t('help'))}</div><div class="mgrp">${it(t('nav.catalog'))}</div><div class="mgrp">${it(t('nav.moto'))}</div>
+    <div class="mgrp">${it(t('nav.all'))}${it(t('nav.dealers'))}${it(t('st.title'),`<em>${t('nav.new')}</em>`,'#stats')}${it(t('nav.order'))}${it(t('partsFull'))}${it(t('nav.rent'))}${it(t('contact'))}${it(t('ads'))}</div>
+    <div class="mgrp">${it(t('delCab'))}</div><div class="mgrp">${it(t('logout'))}</div>
+    <div class="mfull">${t('full')}</div>`;
+}
 
-// ===== страница объявления (макет «Опубликованно») =====
-const km = n => fmt(n)+' км';
+// ===== кабинет: AZ-надписи поверх экспорта =====
+let CAB_PATCHES=[];
+fetch('cab_patches.json?v=1797423841').then(r=>r.json()).then(p=>{CAB_PATCHES=p;renderCab();}).catch(()=>{});
+function renderCab(){
+  const box=document.getElementById('cab-az'); if(!box) return;
+  if(LANG!=='az'){box.innerHTML='';return;}
+  box.innerHTML=`<div class="cz-top"><div class="w"><span>Tap.az</span><span>Bina.az</span><span>Boss.az</span><i></i><b>${t('support')}: (012) 526-47-47</b><span>${t('help')}</span><a href="#lang" class="lang">RU</a><span>Mesajlar</span><span>${t('fav')}</span><a class="acc" href="#cabinet">(055) 555-55-55</a></div></div>
+  <div class="cz-red"><div class="w"><b>TURBO.AZ</b><span>${t('nav.all')}</span><span>${t('nav.dealers')}</span><span class="nw">${t('nav.order')}<em>${t('nav.new').toLowerCase()}</em></span><span>${t('nav.catalog')}</span><span>${t('nav.moto')}</span><span>${t('partsFull')}</span><span>${t('nav.rent')}</span><span class="add"><img src="assets/add.svg" alt="">${t('add')}</span></div></div>`+
+  CAB_PATCHES.map(p=>`<span class="cz${p.c?' c':''}${p.b?' b':''}${p.ops?' ops':''}" style="left:${p.x}px;top:${p.y}px;min-width:${p.w}px;height:${p.h}px;background:${p.bg};color:${p.fg};font-size:${p.fs}px">${p.t}</span>`).join('');
+}
+
+// ===== страница объявления =====
 function card(l){
   const svc=l.buys.some(b=>d(b[3])>=TODAY);
   return `<a class="lcard" href="#listing/${l.id}">
     <div class="lcard-ph"><img class="ph" src="assets/cars/${l.photos[0]}-s.jpg" alt="">
       <span class="lc-top"><img src="assets/icons/card-label1.svg" alt=""><img src="assets/icons/card-label2.svg" alt=""></span>
       <img class="lc-fav" src="assets/icons/card-fav.svg" alt="">
-      <span class="lc-salon">Салон</span>
+      <span class="lc-salon">${t('salon')}</span>
       ${svc?`<span class="lc-svc"><img src="assets/icons/svcm-premium.svg" alt=""><img src="assets/icons/svcm-vip.svg" alt=""></span>`:''}
     </div>
     <div class="lcard-d"><b>${fmt(l.car.price)} ₼</b><span class="m">${l.name}</span>
-      <span class="s">${l.car.year}, ${l.car.engine.split(' / ')[0]}, ${km(l.car.km)}</span><span class="c">Баку, сегодня 12:30</span></div>
+      <span class="s">${l.car.year}, ${engShort(l.car.engine)}, ${km(l.car.km)}</span><span class="c">${t('today')}</span></div>
   </a>`;
 }
-function row(k,v,link){return `<div class="tr"><span class="k">${k}</span><span class="v${link?' u':''}">${v}</span></div>`;}
+const row=(k,val,link)=>`<div class="tr"><span class="k">${t(k)}</span><span class="v${link?' u':''}">${val}</span></div>`;
 function renderListing(id){
-  const l=LISTINGS.find(x=>x.id===id)||LISTINGS[0], c=l.car;
-  const ph=l.photos;
+  const l=LISTINGS.find(x=>x.id===id)||LISTINGS[0], c=l.car, ph=l.photos;
+  const desc=LANG==='az'?(DESC_AZ[l.id]||c.desc):c.desc;
+  const till=LANG==='az'?`${t('activeTill')}: 15.11.2026${t('activeTillSuffix')}`:`${t('activeTill')}: 15.11.2026`;
   document.getElementById('lp').innerHTML=`
-  <div class="crumbs"><div class="w"><a>Автосалоны</a><i></i><a>Название автосалона</a><i></i><a>${l.make}</a><i></i><a>${l.model}</a></div></div>
+  <div class="crumbs"><div class="w"><a>${t('crumb.salons')}</a><i></i><a>${t('dealer')}</a><i></i><a>${l.make}</a><i></i><a>${l.model}</a></div></div>
   <div class="ad-title"><div class="w">
-    <h1>${l.name}, ${c.engine.split(' / ')[0]}, ${c.year} год, ${km(c.km)}</h1>
-    <div class="acts"><span><img src="assets/icons/fav-title.svg" alt="">В избранное</span><span><img src="assets/icons/ban.svg" alt="">Пожаловаться</span></div>
+    <h1>${l.name}, ${engShort(c.engine)}, ${c.year} ${t('year')}, ${km(c.km)}</h1>
+    <div class="acts"><span><img src="assets/icons/fav-title.svg" alt="">${t('toFav')}</span><span><img src="assets/icons/ban.svg" alt="">${t('report')}</span></div>
   </div></div>
   <div class="w lp-body">
     <div class="lp-left">
@@ -327,64 +336,76 @@ function renderListing(id){
         <div class="main-ph" id="main-ph" style="--bg:url('assets/cars/${ph[0]}.jpg')"><img id="main-img" src="assets/cars/${ph[0]}.jpg" alt="${l.name}"></div>
         <div class="thumbs">${ph.map((p,i)=>`<button class="th${i?'':' on'}" data-p="${p}"><img src="assets/cars/${p}-s.jpg" alt=""></button>`).join('')}</div>
       </div>
-      <div class="ad-stats"><span>№ ${l.id}</span><i></i><span>Просмотров: ${fmt(1200+l.id%3000)}</span><i></i><span>Обновлено: 16.10.2026</span><i></i><span>Активно до: 15.11.2026</span></div>
+      <div class="ad-stats"><span>№ ${l.id}</span><i></i><span>${t('views')}: ${fmt(1200+l.id%3000)}</span><i></i><span>${t('updated')}: 16.10.2026</span><i></i><span>${till}</span></div>
       <div class="rows">
-        <div class="col">${row('Город','Баку')}${row('Марка',l.make,1)}${row('Модель',l.model,1)}${row('Год выпуска',c.year,1)}${row('Тип кузова',c.body)}${row('Цвет',c.color)}${row('Двигатель',c.engine)}${row('Пробег',km(c.km))}</div>
-        <div class="col">${row('Коробка передач',c.gear)}${row('Привод',c.drive)}${row('Новая','Нет')}${row('Количество мест',c.seats)}${row('Владельцы',c.owners)}${row('Состояние',c.state)}${row('Версия для рынка',c.market)}</div>
+        <div class="col">${row('r.city',t('baku'))}${row('r.make',l.make,1)}${row('r.model',l.model,1)}${row('r.year',c.year,1)}${row('r.body',v(c.body))}${row('r.color',v(c.color))}${row('r.engine',eng(c.engine))}${row('r.km',km(c.km))}</div>
+        <div class="col">${row('r.gear',v(c.gear))}${row('r.drive',v(c.drive))}${row('r.new',t('no'))}${row('r.seats',c.seats)}${row('r.owners',c.owners)}${row('r.state',v(c.state))}${row('r.market',v(c.market))}</div>
       </div>
-      <div class="vin-wrap"><div class="vin"><div><div class="vt">VIN: <b>${c.vin}</b><img src="assets/icons/copy.svg" alt=""></div><div class="vs">Проверяйте VIN перед покупкой автомобиля.</div></div><span class="btn-o">Поиск в сети</span></div></div>
-      <div class="desc"><p>${c.desc}</p><a>Читать полностью</a></div>
-      <div class="opts">${c.opts.map(o=>`<span>${o}</span>`).join('')}</div>
+      <div class="vin-wrap"><div class="vin"><div><div class="vt">VIN: <b>${c.vin}</b><img src="assets/icons/copy.svg" alt=""></div><div class="vs">${t('vinHint')}</div></div><span class="btn-o">${t('vinSearch')}</span></div></div>
+      <div class="desc"><p>${desc}</p><a>${t('readAll')}</a></div>
+      <div class="opts">${c.opts.map(o=>`<span>${v(o)}</span>`).join('')}</div>
     </div>
     <div class="lp-right">
-      <div class="st-head"><b>Статистика</b><a href="#stats">Подробная статистика</a></div>
+      <div class="st-head"><b>${t('stat')}</b><a href="#stats">${t('statMore')}</a></div>
       <div class="st-tabs"><span class="on"><img src="assets/icons/eye.svg" alt=""></span><span><img src="assets/icons/phone-tab.svg" alt=""></span></div>
       <div class="chart"><span class="y y20">20</span><span class="y y10">10</span>
         <div class="bars">${[[61,0],[31,0],[84,1],[84,1],[84,1],[75,0],[27,0]].map(([h,r])=>`<i style="height:${h}px" class="${r?'r':''}"></i>`).join('')}</div>
-        <div class="xa"><span>1<br>окт.</span><span></span><span></span><span>4<br>окт.</span><span></span><span></span><span>7<br>окт.</span></div>
+        <div class="xa"><span>1<br>${t('month')}</span><span></span><span></span><span>4<br>${t('month')}</span><span></span><span></span><span>7<br>${t('month')}</span></div>
       </div>
-      <div class="legend"><div>Платная услуга не применена:<i class="g"></i></div><div>Платная услуга применена:<i class="r"></i></div><div>Объявление снято с продажи:<i class="l"></i></div></div>
+      <div class="legend"><div>${t('lg.no')}<i class="g"></i></div><div>${t('lg.yes')}<i class="r"></i></div><div>${t('lg.off')}<i class="l"></i></div></div>
       <div class="hr"></div>
-      <div class="adnum"><span>Номер объявления</span><b>${l.id}</b></div>
-      <div class="ed"><span class="btn-o">Редактировать</span><span class="btn-o red">Удалить</span></div>
-      <div class="support"><img src="assets/icons/support.svg" alt="">Написать в поддержку</div>
-      <div class="promo"><div><b>Поднять <img src="assets/bump.svg" alt=""></b><small>Поднятие в поиске на первое место</small></div><span class="pbtn">от 3 AZN</span></div>
-      <div class="promo lab"><div><div class="pd"><b>VIP <img src="assets/vip.svg" alt=""></b><small>Поднятие в поиске и показ в специальном разделе</small></div><span class="plab vip">+ ПОДНЯТИЕ КАЖДЫЙ ДЕНЬ</span></div><span class="pbtn">от 5 AZN</span></div>
-      <div class="promo lab"><div><div class="pd"><b>Премиум <img src="assets/premium.svg" alt=""></b><small>Поднятие в поиске и показ на главной странице</small></div><span class="plab prem">+ ПОДНЯТИЕ КАЖДЫЙ ДЕНЬ + VIP</span></div><span class="pbtn">от 7 AZN</span></div>
+      <div class="adnum"><span>${t('adNum')}</span><b>${l.id}</b></div>
+      <div class="ed"><span class="btn-o">${t('edit')}</span><span class="btn-o red">${t('del')}</span></div>
+      <div class="support"><img src="assets/icons/support.svg" alt="">${t('writeSupport')}</div>
+      <div class="promo"><div><b>${t('p.bump')} <img src="assets/bump.svg" alt=""></b><small>${t('p.bumpD')}</small></div><span class="pbtn">${t('from',{n:3})}</span></div>
+      <div class="promo lab"><div><div class="pd"><b>VIP <img src="assets/vip.svg" alt=""></b><small>${t('p.vipD')}</small></div><span class="plab vip">${t('p.lab1')}</span></div><span class="pbtn">${t('from',{n:5})}</span></div>
+      <div class="promo lab"><div><div class="pd"><b>${t('svc.premium')} <img src="assets/premium.svg" alt=""></b><small>${t('p.premD')}</small></div><span class="plab prem">${t('p.lab2')}</span></div><span class="pbtn">${t('from',{n:7})}</span></div>
       <div class="fixed">
         <div class="price">${fmt(c.price)} ₼</div>
-        <div class="bc"><span><img src="assets/icons/barter.svg" alt="">Бартер</span><span><img src="assets/icons/credit.svg" alt="">Кредит</span></div>
-        <div class="dealer"><span class="av"><img src="assets/profile.svg" alt=""></span><div><b>Название автосалона</b><span>Официальный представитель</span></div></div>
+        <div class="bc"><span><img src="assets/icons/barter.svg" alt="">${t('barter')}</span><span><img src="assets/icons/credit.svg" alt="">${t('credit')}</span></div>
+        <div class="dealer"><span class="av"><img src="assets/profile.svg" alt=""></span><div><b>${t('dealer')}</b><span>${t('official')}</span></div></div>
         <div class="phones"><div><img src="assets/icons/phone-dark.svg" alt=""><b>(050) 550-50-55</b></div><div><span></span><b>(050) 550-50-55</b></div></div>
-        <div class="warn"><img src="assets/icons/warning.svg" alt=""><p><span>Внимание!</span> Не отправляйте аванс до осмотра автомобиля.</p></div>
-        <div class="slogan"><b>Надёжные автомобили с историей</b><p>Продажа новых и подержанных автомобилей с проверенной историей. Trade-in, кредит и лизинг на выгодных условиях.</p><span>Читать далее</span></div>
-        <a class="u cnt">${LISTINGS.length} объявлений</a>
-        <div class="contacts"><div><img src="assets/icons/hours.svg" alt="">Понедельник - Суббота: 09:00 - 18:00</div><div><img src="assets/icons/location.svg" alt=""><span class="u">г. Баку, Сумгаитское шоссе, 6-ой км.</span></div><div><img src="assets/icons/user-add.svg" alt="">Продавец на Turbo.az с 20.08.2017</div></div>
-        <span class="btn-b">Перейти в салон</span>
+        <div class="warn"><img src="assets/icons/warning.svg" alt=""><p><span>${t('warn1')}</span> ${t('warn2')}</p></div>
+        <div class="slogan"><b>${t('slogan')}</b><p>${t('sloganD')}</p><span>${t('readMore')}</span></div>
+        <a class="u cnt">${t('nAds',{n:LISTINGS.length})}</a>
+        <div class="contacts"><div><img src="assets/icons/hours.svg" alt="">${t('hours')}</div><div><img src="assets/icons/location.svg" alt=""><span class="u">${t('addr')}</span></div><div><img src="assets/icons/user-add.svg" alt="">${t('since')}</div></div>
+        <span class="btn-b">${t('goSalon')}</span>
       </div>
     </div>
   </div>
-  <div class="similar"><div class="w"><div class="sh"><b>ОБЪЯВЛЕНИЯ САЛОНА</b><a class="u">Показать все</a></div>
+  <div class="similar"><div class="w"><div class="sh"><b>${t('salonAds')}</b><a class="u">${t('showAll')}</a></div>
     <div class="cards">${LISTINGS.filter(x=>x.id!==l.id).map(card).join('')}</div></div></div>`;
 }
-document.getElementById('lp').addEventListener('click',e=>{
-  const t=e.target.closest('.th');if(!t)return;
-  const p=t.dataset.p;
-  document.getElementById('main-img').src=`assets/cars/${p}.jpg`;
-  document.getElementById('main-ph').style.setProperty('--bg',`url('assets/cars/${p}.jpg')`);
-  document.querySelectorAll('.th').forEach(x=>x.classList.toggle('on',x===t));
-});
 
-// ===== router =====
-function route(){
+// ===== события =====
+document.addEventListener('click',e=>{
+  const per=e.target.closest('[data-d]'); if(per){state.period=+per.dataset.d;refresh();return;}
+  const f=e.target.closest('[data-f]'); if(f){state.filter=f.dataset.f;refresh();return;}
+  const lang=e.target.closest('a[href="#lang"]'); if(lang){e.preventDefault();setLang(LANG==='ru'?'az':'ru');return;}
+  const th=e.target.closest('.th'); if(th){const p=th.dataset.p;document.getElementById('main-img').src=`assets/cars/${p}.jpg`;document.getElementById('main-ph').style.setProperty('--bg',`url('assets/cars/${p}.jpg')`);document.querySelectorAll('.th').forEach(x=>x.classList.toggle('on',x===th));return;}
+  // мобильные подсказки (i): тап открывает, тап в любом месте закрывает
+  const info=e.target.closest('#mstats .info');
+  document.querySelectorAll('#mstats .info.show').forEach(x=>{if(x!==info)x.classList.remove('show');});
+  if(info){info.classList.toggle('show');return;}
+  if(e.target.closest('.name')) return; // марка/модель — переход, строка не раскрывается
+  const it=e.target.closest('.item .row, .m-item .m-row'); if(it){const item=it.parentElement,id=+item.dataset.id;state.open.has(id)?state.open.delete(id):state.open.add(id);item.classList.toggle('open');}
+});
+function refresh(){ if(isMobile()) renderMStats(); else renderStats(); }
+
+// ===== роутер =====
+function route(keep){
   const h=location.hash.replace('#','')||'cabinet';
   const [page,arg]=h.split('/');
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  if(page==='stats'){document.getElementById('v-stats').classList.add('active');renderStats();}
-  else if(page==='listing'){document.getElementById('v-listing').classList.add('active');renderListing(+arg);}
-  else document.getElementById('v-cabinet').classList.add('active');
-  window.scrollTo(0,0);
+  const m=isMobile();
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  const show=id=>document.getElementById(id).classList.add('active');
+  if(page==='stats'){ if(m){show('v-mstats');renderMStats();} else {show('v-stats');renderStats();} }
+  else if(page==='listing'){show('v-listing');renderListing(+arg);}
+  else if(m){show('v-more');renderMore();}
+  else {show('v-cabinet');renderCab();}
+  if(keep!==true) window.scrollTo(0,0);
 }
-window.addEventListener('hashchange',route);
-window.addEventListener('resize',()=>{if(location.hash.startsWith('#stats'))stickyOffsets();});
-route();
+let wasMobile=isMobile();
+window.addEventListener('hashchange',()=>route());
+window.addEventListener('resize',()=>{const m=isMobile();if(m!==wasMobile){wasMobile=m;route(true);}else if(!m&&location.hash.startsWith('#stats'))stickyOffsets();});
+applyStatic(); route();
