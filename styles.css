@@ -279,5 +279,13 @@ body.lang-az .acc-patch{display:none}
 #cab-az .cz.ops{gap:20px;align-items:flex-start;padding-top:8px}
 #cab-az .cz.ops .on{color:#3d73e5;border-bottom:2px solid #3d73e5;padding-bottom:12px}
 .ad-stats{flex-wrap:wrap;row-gap:6px}.ad-stats span{white-space:nowrap}
-@media (max-width:767px){.mk:nth-child(odd) .info .tip{right:auto;left:-140px}}
+
 #cab-az .cz.ops{border-bottom:1px solid #eaebf2}
+
+/* мобильная подсказка (i) — тёмная, над иконкой, со стрелкой (макет «тап по (i)») */
+@media (max-width:767px){
+  .mk .info .tip{background:#1a1a1a;color:#fff;font-size:12px;line-height:normal;padding:10px;border-radius:14px;width:200px;top:auto;bottom:calc(100% + 10px);right:-12px;left:auto;filter:drop-shadow(0 4px 5px #0000001a)}
+  .mk .info .tip::after{content:"";position:absolute;bottom:-9px;right:13px;border:9px solid transparent;border-bottom:0;border-top-color:#1a1a1a}
+  .mk:nth-child(odd) .info .tip{right:auto;left:-14px}
+  .mk:nth-child(odd) .info .tip::after{right:auto;left:15px}
+}

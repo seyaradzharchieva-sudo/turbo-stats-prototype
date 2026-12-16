@@ -296,7 +296,7 @@ function renderMore(){
 
 // ===== кабинет: AZ-надписи поверх экспорта =====
 let CAB_PATCHES=[];
-fetch('cab_patches.json?v=1797423841').then(r=>r.json()).then(p=>{CAB_PATCHES=p;renderCab();}).catch(()=>{});
+fetch('cab_patches.json?v=1797423972').then(r=>r.json()).then(p=>{CAB_PATCHES=p;renderCab();}).catch(()=>{});
 function renderCab(){
   const box=document.getElementById('cab-az'); if(!box) return;
   if(LANG!=='az'){box.innerHTML='';return;}
