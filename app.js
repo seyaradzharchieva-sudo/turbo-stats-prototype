@@ -296,13 +296,13 @@ function renderMore(){
 
 // ===== кабинет: AZ-надписи поверх экспорта =====
 let CAB_PATCHES=[];
-fetch('cab_patches.json?v=1797424221').then(r=>r.json()).then(p=>{CAB_PATCHES=p;renderCab();}).catch(()=>{});
+fetch('cab_patches.json?v=1797424364').then(r=>r.json()).then(p=>{CAB_PATCHES=p;renderCab();}).catch(()=>{});
 function renderCab(){
   const box=document.getElementById('cab-az'); if(!box) return;
   if(LANG!=='az'){box.innerHTML='';return;}
   box.innerHTML=`<div class="cz-top"><div class="w"><span>Tap.az</span><span>Bina.az</span><span>Boss.az</span><i></i><b>${t('support')}: (012) 526-47-47</b><span>${t('help')}</span><a href="#lang" class="lang">RU</a><span>Mesajlar</span><span>${t('fav')}</span><a class="acc" href="#cabinet">(055) 555-55-55</a></div></div>
   <div class="cz-red"><div class="w"><b>TURBO.AZ</b><span>${t('nav.all')}</span><span>${t('nav.dealers')}</span><span class="nw">${t('nav.order')}<em>${t('nav.new').toLowerCase()}</em></span><span>${t('nav.catalog')}</span><span>${t('nav.moto')}</span><span>${t('partsFull')}</span><span>${t('nav.rent')}</span><span class="add"><img src="assets/add.svg" alt="">${t('add')}</span></div></div>`+
-  CAB_PATCHES.map(p=>`<span class="cz${p.c?' c':''}${p.b?' b':''}${p.ops?' ops':''}" style="left:${p.x}px;top:${p.y}px;min-width:${p.w}px;height:${p.h}px;background:${p.bg};color:${p.fg};font-size:${p.fs}px">${p.t}</span>`).join('');
+  CAB_PATCHES.map(p=>`<span class="cz${p.c?' c':''}${p.b?' b':''}${p.ops?' ops':''}${p.wrap?' wrap':''}" style="left:${p.x}px;top:${p.y}px;min-width:${p.w}px;height:${p.h}px;background:${p.bg};color:${p.fg};font-size:${p.fs}px">${p.t}</span>`).join('');
 }
 
 // ===== страница объявления =====

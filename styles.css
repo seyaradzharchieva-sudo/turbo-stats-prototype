@@ -295,3 +295,5 @@ body.lang-az .acc-patch{display:none}
 .tab-stats:hover{background:#fff;color:#ca1016}
 body.lang-az .tab-stats{background:#fff;color:#8c9196;font-weight:400}
 body.lang-az .tab-stats:hover{color:#ca1016}
+#cab-az .cz.wrap{white-space:normal;text-align:center;align-items:flex-start;line-height:1.25;height:auto!important}
+#cab-az .cz.wrap{width:96px;max-width:96px;justify-content:center;display:block;padding-top:1px}
