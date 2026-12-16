@@ -64,10 +64,10 @@ img{display:block}
 .row:hover{background:#fafbff}
 .item:last-child .row,.item:last-child .hist{border-radius:0 0 14px 14px}
 .lst{display:flex;align-items:center;gap:10px;min-width:0}
-.chev{width:24px;display:flex;align-items:center}
+.chev{width:24px;flex:none;display:flex;align-items:center}
 .chev img{transition:transform .15s}
 .item.open .chev img{transform:rotate(90deg)}
-.thumb{width:40px;height:40px;border-radius:8px;object-fit:cover;margin-left:0}
+.thumb{width:40px;height:40px;flex:none;border-radius:8px;object-fit:cover;margin-left:0}
 .txt{display:flex;flex-direction:column;gap:2px;margin-left:2px;white-space:nowrap}
 .name{text-decoration:underline;text-underline-position:from-font;width:max-content;transition:color .1s}
 .name:hover{color:var(--link)}
@@ -148,12 +148,12 @@ img{display:block}
 .ed{display:flex;gap:10px}.ed .btn-o{width:150px;height:48px;padding:0;border-radius:7px}.ed .red{border-color:#ff586d}
 .support{height:50px;border-radius:7px;background:#ffe6e5;color:var(--red);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}.support img{width:20px;height:20px}
 .promo{background:#f6f7fa;border:1px solid #eaebf2;border-radius:14px;display:flex;align-items:center;gap:10px;padding:10px 20px}
-.promo>div{flex:1;display:flex;flex-direction:column;gap:4px}
+.promo>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .promo b{font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px}.promo b img{width:15px;height:13px}
 .promo small{font-size:12px}
 .promo.lab{padding:0 20px 0 0;align-items:center}
 .promo.lab>div{gap:0}.promo .pd{padding:10px 0 10px 20px;display:flex;flex-direction:column;gap:4px}
-.plab{align-self:flex-start;white-space:nowrap;letter-spacing:-.2px;color:#fff;font-size:12px;font-weight:500;padding:5px;border-radius:0 7px 0 7px}.plab.vip{background:#ff3d00}.plab.prem{background:#ff9f2b}
+.plab{align-self:flex-start;white-space:nowrap;letter-spacing:-.3px;font-size:11px !important;color:#fff;font-size:12px;font-weight:500;padding:5px;border-radius:0 7px 0 7px}.plab.vip{background:#ff3d00}.plab.prem{background:#ff9f2b}
 .pbtn{width:100px;height:40px;border-radius:20px;background:var(--link);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
 .fixed{background:#f6f7fa;border:1px solid var(--link);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:15px}
 .fixed .price{font-weight:700;font-size:18px}
