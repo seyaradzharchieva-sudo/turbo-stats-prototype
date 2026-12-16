@@ -15,7 +15,6 @@ const CARD='Банковская карта', ACC='Личный счёт';
 // purchase: [service, label, from, to, method, price]
 const LISTINGS = [
   {id:2912839,name:'BMW 318',year:2022,thumb:0,buys:[
-    ['repaint','Перекраска · 7 дней','12.10','22.10',ACC,3],
     ['bump','Поднятие · 1 раз','08.10','22.10',ACC,1],
     ['bump','Поднятие · 5 раз','28.09','22.10',CARD,4],
     ['bump','Поднятие · 5 раз','22.09','22.10',ACC,4],
@@ -59,17 +58,17 @@ const LISTINGS = [
 
 // KPI per period (30 дней = значения из макета)
 const KPI = {
-  7:{views:812,calls:341,fav:3120},
-  30:{views:2971,calls:1290,fav:12930},
-  60:{views:5480,calls:2214,fav:21400},
-  90:{views:7912,calls:3105,fav:29870},
+  7:{views:812,calls:341,fav:3120,spent:62,count:12,ads:4},
+  30:{views:2971,calls:1290,fav:12930,spent:166,count:35,ads:12},
+  60:{views:5480,calls:2214,fav:21400,spent:298,count:61,ads:18},
+  90:{views:7912,calls:3105,fav:29870,spent:412,count:84,ads:23},
 };
 const TIPS = {
   calls:['Сколько раз были совершены нажатия на кнопки "Показать номер" и "Позвонить".','Не учитываются нажатия от владельца объявления.'],
   fav:['Добавления в избранное: сколько пользователей сохранили ваш автомобиль.'],
 };
 
-const state = {period:30, filter:'all', open:new Set([2912839])};
+const state = {period:30, filter:'all', open:new Set()};
 
 // ===== helpers =====
 const INFO_SVG = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M17.5 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" stroke="currentColor" stroke-width="1.3"/><path d="M9.375 9.375a.625.625 0 0 1 .625.625v3.125a.625.625 0 0 0 .625.625" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.6875" cy="6.5625" r=".9375" fill="currentColor"/></svg>`;
@@ -90,11 +89,10 @@ function chip(s){const v=SVC[s];return `<span class="svc">${v.icon?`<img src="${
 // ===== render stats =====
 function renderKPI(list){
   const k=KPI[state.period];
-  const spent=list.reduce((a,l)=>a+l.sum,0), count=list.reduce((a,l)=>a+l.buys.length,0);
   const stat=(v,l,tip)=>`<div class="stat"><div><div class="v">${v}</div><div class="l">${l}</div></div>${tip?`<div class="info">${INFO_SVG}<div class="tip">${TIPS[tip].map(t=>`<p>${t}</p>`).join('')}</div></div>`:''}</div>`;
   document.getElementById('kpi').innerHTML=
     stat(fmt(k.views),'Просмотры')+stat(fmt(k.calls),'Звонки','calls')+stat(fmt(k.fav),'Избранные','fav')+
-    stat(fmt(spent)+' ₼','Потрачено')+stat(count,'Куплено услуг')+stat(list.length,'Объявлений с услугой');
+    stat(fmt(k.spent)+' ₼','Потрачено')+stat(k.count,'Куплено услуг')+stat(k.ads,'Объявлений с услугой');
 }
 function renderChips(list){
   const a=list.filter(l=>l.active).length;
@@ -163,13 +161,6 @@ document.getElementById('rows').addEventListener('click',e=>{
   state.open.has(id)?state.open.delete(id):state.open.add(id);
   item.classList.toggle('open');
 });
-
-// ===== cabinet operations table =====
-(function(){
-  const ops=[['22.09.2026, 10:58','38,00','10720224','VIP 30 дней'],['22.09.2026, 10:46','38,00','10720200','VIP 30 дней'],['16.09.2026, 21:24','38,00','10706521','VIP 30 дней'],['16.09.2026, 21:24','57,00','10005775','Премиум 30 дней'],['16.09.2026, 19:36','38,00','10706260','VIP 30 дней'],['16.09.2026, 19:35','57,00','10603182','Премиум 30 дней'],['16.09.2026, 13:01','57,00','10705097','Премиум 30 дней'],['16.09.2026, 09:58','57,00','10411657','Премиум 30 дней']];
-  document.getElementById('ops').innerHTML=`<div class="r h"><span>Дата</span><span>Сумма</span><span>Объявление</span><span>Услуга</span><span></span></div>`+
-    ops.map(o=>`<div class="r"><span>${o[0]}</span><span>↑ ${o[1]} AZN</span><a class="id">#${o[2]}</a><span>${o[3]}</span><span class="more">Подробнее</span></div>`).join('');
-})();
 
 // ===== listing stub =====
 function renderListing(id){

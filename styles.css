@@ -1,6 +1,6 @@
 :root{
   --text:#212c3a; --text2:#8d94ad; --red:#ca1016; --green:#3db460;
-  --bg2:#f6f7fa; --border:#eaebf2; --border2:#f1f3f7; --link:#3d73e5;
+  --bg2:#f6f7fa; --border:#eaebf2; --border2:#f1f3f7; --link:#4c88f9;
   --hdr:74px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -57,10 +57,11 @@ img{display:block}
 .grid{display:grid;grid-template-columns:1fr 340px 200px 170px 120px;column-gap:40px;align-items:center;padding:0 20px}
 .thead{position:sticky;z-index:10;background:var(--bg2);border-bottom:1px solid var(--border2);border-radius:14px 14px 0 0;padding-top:15px;padding-bottom:15px;font-size:14px;font-weight:500}
 .thead .first{padding-left:34px}
+.thead{column-gap:40px}
 .row{padding-top:16px;padding-bottom:16px;border-bottom:1px solid var(--border2);cursor:pointer;background:#fff;transition:background .12s}
 .item:last-child .row,.item:last-child .hist .p:last-child{border-bottom:0}
 .item:last-child.open .row{border-bottom:1px solid var(--border2)}
-.row:hover{background:#f9fafc}
+.row:hover{background:#fafbff}
 .item:last-child .row,.item:last-child .hist{border-radius:0 0 14px 14px}
 .lst{display:flex;align-items:center;gap:10px;min-width:0}
 .chev{width:24px;display:flex;align-items:center}
@@ -90,46 +91,11 @@ img{display:block}
 .stub-card p{color:var(--text2);margin-bottom:6px}
 .note{margin-top:20px;padding:12px 16px;border-radius:12px;background:var(--bg2);color:var(--text2);font-size:14px;max-width:480px}
 
-/* ---------- Cabinet (legacy turbo.az page) ---------- */
-.cab{background:#f7f8fb;font-size:13px}
-.topbar{background:#fff;height:22px;display:flex;align-items:center;justify-content:space-between;padding:0 235px;font-size:12px;color:#8d94ad}
-.topbar .grp{display:flex;gap:22px}
-.topbar b{color:var(--text);font-weight:400}
-.redhdr{background:var(--red);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 235px;color:#fff}
-.redhdr nav{display:flex;gap:22px;font-size:13px;align-items:center}
-.redhdr .logo{filter:brightness(0) invert(1);width:94px;height:14px}
-.redhdr .add{background:var(--green);border-radius:6px;padding:8px 12px;color:#fff;display:flex;gap:6px;align-items:center}
-.cab-wrap{width:1010px;margin:0 auto;padding:16px 0 40px;background:#f7f8fb}
-.promo{height:70px;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border:1px solid #eee}
-.promo b{color:var(--red);font-size:26px;font-weight:700}
-.promo .pct{color:var(--red);font-size:34px;font-weight:900;font-style:italic;margin-left:20px}
-.promo .more{background:var(--green);color:#fff;border-radius:6px;padding:12px 32px}
-.tabs{margin-top:12px;background:#fff;border-radius:6px;display:flex;gap:6px;padding:0 10px;height:56px;align-items:center;border:1px solid #eee}
-.tabs a{padding:10px 14px;color:#8d94ad;border-radius:6px;display:flex;gap:6px;align-items:center}
-.tabs a.on{color:var(--red);border:1px solid #eee}
-.tabs a.go{color:var(--text);position:relative}
-.tabs a.go:hover{background:#fff1f1;color:var(--red)}
-.tabs a.go::after{content:"NEW";position:absolute;top:-6px;right:-4px;background:var(--green);color:#fff;font-size:9px;padding:1px 5px;border-radius:6px}
-.sec{margin:28px 0 12px;color:#8d94ad;display:flex;align-items:center;gap:10px}
-.sec::after{content:"";flex:1;height:1px;background:#e6e8ef}
-.cards{display:flex;gap:12px}
-.card{flex:1;height:200px;border-radius:6px;color:#fff;padding:18px 16px;display:flex;flex-direction:column;justify-content:space-between}
-.card .t{font-size:15px}
-.card .n{font-size:22px;font-weight:700}
-.card .b{align-self:flex-start;border-radius:6px;padding:10px 18px;color:#fff}
-.c1{background:#4b84f5}.c1 .b{background:#7b2fd0}
-.c2{background:#3a6ff0}.c2 .b{background:#3db460}
-.c3{background:#0f3a8c}
-.c3 .nums{display:flex;justify-content:space-around;text-align:center}
-.c3 .nums div{font-size:11px}.c3 .nums b{display:block;font-size:22px;margin-bottom:14px}
-.ops-tabs{display:flex;gap:20px;color:#8d94ad;margin:14px 0 18px}
-.ops-tabs .on{color:#3d73e5;border-bottom:2px solid #3d73e5;padding-bottom:8px}
-.ops{background:#fff;border-radius:6px;border:1px solid #eee}
-.ops .r{display:grid;grid-template-columns:120px 90px 95px 1fr 110px;gap:20px;align-items:center;padding:0 20px;height:42px}
-.ops .h{color:#3d73e5;font-size:10px;text-transform:uppercase;height:44px}
-.ops .r a.id{color:#3d73e5}
-.ops .more{border:1px solid #3d73e5;color:#3d73e5;border-radius:14px;padding:5px 10px;text-align:center}
-.cab-foot{background:var(--red);color:#fff;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 235px;font-size:11px;margin-top:20px}
+/* ---------- Cabinet (экспорт фрейма из Figma + кликабельная зона) ---------- */
+.cab-shot{position:relative;width:1440px;margin:0 auto}
+.cab-shot img{width:1440px;height:auto}
+.hotspot{position:absolute;border-radius:6px;cursor:pointer}
+.hotspot:hover{background:rgba(202,16,22,.06)}
 
 /* prototype helper */
 .proto-hint{position:fixed;right:16px;bottom:16px;z-index:100;background:#212c3a;color:#fff;font-size:12px;padding:8px 12px;border-radius:10px;opacity:.85}
