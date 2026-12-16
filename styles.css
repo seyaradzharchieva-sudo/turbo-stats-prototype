@@ -159,7 +159,7 @@ img{display:block}
 .fixed .price{font-weight:700;font-size:18px}
 .bc{display:flex;gap:10px}.bc span{display:flex;gap:5px;align-items:center;font-size:12px;padding:5px;border-radius:5px;background:#f6f7fa}.bc img{width:16px;height:16px}
 .dealer{display:flex;gap:10px;align-items:center;border-top:1px solid #eaebf2;padding-top:15px}
-.dealer img{width:50px;height:50px;border-radius:7px;object-fit:cover;background:#fff}
+.dealer .av{width:50px;height:50px;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}.dealer .av img{width:34px;height:34px;opacity:.35}
 .dealer b{font-weight:500;display:block}.dealer span{font-size:14px;color:#8d94ad}
 .phones{display:flex;flex-direction:column;gap:5px}.phones div{display:flex;gap:10px;align-items:center}.phones b{font-size:20px;font-weight:700}
 .phones img,.phones span{width:30px;height:17px;object-fit:contain;display:block}
@@ -188,6 +188,7 @@ img{display:block}
 .tab-stats{position:absolute;left:1039px;top:206px;width:154px;height:50px;display:flex;align-items:flex-start;gap:8px;padding:15px 18px;background:#fff;color:#8c9196;font-size:16px;font-weight:500;white-space:nowrap;cursor:pointer;transition:color .15s}
 .tab-stats svg{flex:none;width:20px;height:20px}
 .tab-stats:hover{color:#ca1016}
+.acc-patch{position:absolute;left:1056px;top:0;width:150px;height:40px;background:#f6f7fa;display:flex;align-items:center;gap:7px;color:#4c88f9;font-size:15px;white-space:nowrap}
 .badge-new{position:absolute;left:1157px;top:199px;height:18px;padding:2px 5px;border-radius:8px;background:#3db460;color:#fff;font:400 12px/14px -apple-system,"SF Pro Display",system-ui,sans-serif;pointer-events:none}
 
 /* prototype helper */

@@ -316,7 +316,7 @@ function renderListing(id){
   const l=LISTINGS.find(x=>x.id===id)||LISTINGS[0], c=l.car;
   const ph=l.photos;
   document.getElementById('lp').innerHTML=`
-  <div class="crumbs"><div class="w"><a>Автосалоны</a><i></i><a>GE Motors</a><i></i><a>${l.make}</a><i></i><a>${l.model}</a></div></div>
+  <div class="crumbs"><div class="w"><a>Автосалоны</a><i></i><a>Название автосалона</a><i></i><a>${l.make}</a><i></i><a>${l.model}</a></div></div>
   <div class="ad-title"><div class="w">
     <h1>${l.name}, ${c.engine.split(' / ')[0]}, ${c.year} год, ${km(c.km)}</h1>
     <div class="acts"><span><img src="assets/icons/fav-title.svg" alt="">В избранное</span><span><img src="assets/icons/ban.svg" alt="">Пожаловаться</span></div>
@@ -354,7 +354,7 @@ function renderListing(id){
       <div class="fixed">
         <div class="price">${fmt(c.price)} ₼</div>
         <div class="bc"><span><img src="assets/icons/barter.svg" alt="">Бартер</span><span><img src="assets/icons/credit.svg" alt="">Кредит</span></div>
-        <div class="dealer"><img src="assets/gemotors.jpg" alt=""><div><b>GE Motors</b><span>Официальный представитель</span></div></div>
+        <div class="dealer"><span class="av"><img src="assets/profile.svg" alt=""></span><div><b>Название автосалона</b><span>Официальный представитель</span></div></div>
         <div class="phones"><div><img src="assets/icons/phone-dark.svg" alt=""><b>(050) 550-50-55</b></div><div><span></span><b>(050) 550-50-55</b></div></div>
         <div class="warn"><img src="assets/icons/warning.svg" alt=""><p><span>Внимание!</span> Не отправляйте аванс до осмотра автомобиля.</p></div>
         <div class="slogan"><b>Надёжные автомобили с историей</b><p>Продажа новых и подержанных автомобилей с проверенной историей. Trade-in, кредит и лизинг на выгодных условиях.</p><span>Читать далее</span></div>
