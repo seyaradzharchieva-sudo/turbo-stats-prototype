@@ -277,7 +277,7 @@ img{display:block}
 body.lang-az .acc-patch{display:none}
 .badge-new{min-width:44px;text-align:center}
 #cab-az .cz.ops{gap:20px;align-items:flex-start;padding-top:8px}
-#cab-az .cz.ops .on{color:#3d73e5;border-bottom:2px solid #3d73e5;padding-bottom:12px}
+#cab-az .cz.ops .on{color:#3d73e5;border-bottom:2px solid #3d73e5;padding-bottom:15px}
 .ad-stats{flex-wrap:wrap;row-gap:6px}.ad-stats span{white-space:nowrap}
 
 #cab-az .cz.ops{border-bottom:1px solid #eaebf2}

@@ -52,7 +52,7 @@ const I18N = {
     'svc.bump':'İrəli çək','svc.vip':'VIP','svc.premium':'Premium','times':'{n} dəfə','daysShort':'{n} gün',
     'pay.acc':'Şəxsi hesab','pay.card':'Bank kartı',
     'crumb.salons':'Avtosalonlar','dealer':'Avtosalonun adı','year':'il','toFav':'Seçilmişlərdə saxla','report':'Şikayət et',
-    'views':'Baxışların sayı','updated':'Yeniləndi','activeTill':'Aktivdir','activeTillSuffix':' tarixinədək',
+    'views':'Baxışların sayı','updated':'Yeniləndi','activeTill':'Bitmə tarixi','activeTillSuffix':'',
     'r.city':'Şəhər','r.make':'Marka','r.model':'Model','r.year':'Buraxılış ili','r.body':'Ban növü','r.color':'Rəng','r.engine':'Mühərrik','r.km':'Yürüş',
     'r.gear':'Sürətlər qutusu','r.drive':'Ötürücü','r.new':'Yeni','r.seats':'Yerlərin sayı','r.owners':'Sahiblər','r.state':'Vəziyyəti','r.market':'Hansı bazar üçün yığılıb',
     'baku':'Bakı','no':'Xeyr','vinHint':'Avtomobili almazdan əvvəl VIN-i yoxlayın.','vinSearch':'İnternetdə axtar','readAll':'Davamını oxu',
